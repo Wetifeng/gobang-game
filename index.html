@@ -20,6 +20,7 @@
       <!-- 控制按钮 -->
       <div class="controls">
         <button id="restart-btn" class="btn btn-primary">重新开始</button>
+        <button id="undo-btn" class="btn btn-secondary">悔棋</button>
       </div>
     </div>
   </div>
@@ -33,6 +34,7 @@
     const boardContainer = document.getElementById('board-container');
     const infoPanelContainer = document.getElementById('game-info');
     const restartBtn = document.getElementById('restart-btn');
+    const undoBtn = document.getElementById('undo-btn');
 
     // 创建渲染器和控制器
     const boardRenderer = new BoardRenderer(boardContainer, 40);
@@ -45,6 +47,11 @@
     // 绑定重新开始按钮
     restartBtn.addEventListener('click', () => {
       gameController.reset();
+    });
+
+    // 绑定悔棋按钮
+    undoBtn.addEventListener('click', () => {
+      gameController.undo();
     });
 
     // 游戏结束回调

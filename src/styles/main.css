@@ -130,6 +130,20 @@ body {
   transform: translateY(0);
 }
 
+.btn-secondary {
+  background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+  color: white;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(108, 117, 125, 0.4);
+}
+
+.btn-secondary:active {
+  transform: translateY(0);
+}
+
 /* 响应式设计 */
 @media (max-width: 700px) {
   .game-container {

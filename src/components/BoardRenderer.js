@@ -19,10 +19,14 @@ export class BoardRenderer {
     // 创建 canvas
     this.canvas = document.createElement('canvas');
     const padding = this.cellSize;
-    const size = (boardSize - 1) * this.cellSize + padding * 2;
+    const baseSize = (boardSize - 1) * this.cellSize + padding * 2;
 
-    this.canvas.width = size;
-    this.canvas.height = size;
+    // 处理高分屏(Retina) - 根据 devicePixelRatio 缩放 canvas
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = baseSize * dpr;
+    this.canvas.height = baseSize * dpr;
+    this.canvas.style.width = `${baseSize}px`;
+    this.canvas.style.height = `${baseSize}px`;
     this.canvas.style.cssText = `
       display: block;
       margin: 0 auto;
@@ -32,6 +36,10 @@ export class BoardRenderer {
 
     this.container.appendChild(this.canvas);
     this.ctx = this.canvas.getContext('2d');
+
+    // 缩放上下文以匹配 devicePixelRatio
+    this.ctx.scale(dpr, dpr);
+    this.dpr = dpr;
   }
 
   /**
