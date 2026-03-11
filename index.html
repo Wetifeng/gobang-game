@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>五子棋游戏</title>
+  <link rel="stylesheet" href="./src/styles/main.css">
+</head>
+<body>
+  <div class="game-container">
+    <h1 class="game-title">五子棋</h1>
+
+    <div class="game-wrapper">
+      <!-- 信息面板 -->
+      <div id="game-info" class="info-panel"></div>
+
+      <!-- 棋盘容器 -->
+      <div id="board-container" class="board-container"></div>
+
+      <!-- 控制按钮 -->
+      <div class="controls">
+        <button id="restart-btn" class="btn btn-primary">重新开始</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { BoardRenderer } from './src/components/BoardRenderer.js';
+    import { GameInfoPanel } from './src/components/GameInfoPanel.js';
+    import { GameController } from './src/controller/GameController.js';
+
+    // 初始化组件
+    const boardContainer = document.getElementById('board-container');
+    const infoPanelContainer = document.getElementById('game-info');
+    const restartBtn = document.getElementById('restart-btn');
+
+    // 创建渲染器和控制器
+    const boardRenderer = new BoardRenderer(boardContainer, 40);
+    const gameInfoPanel = new GameInfoPanel(infoPanelContainer);
+    const gameController = new GameController(boardRenderer, gameInfoPanel);
+
+    // 初始化游戏
+    gameController.init();
+
+    // 绑定重新开始按钮
+    restartBtn.addEventListener('click', () => {
+      gameController.reset();
+    });
+
+    // 游戏结束回调
+    gameController.onGameEnd((winner) => {
+      console.log('游戏结束，获胜者:', winner);
+    });
+  </script>
+</body>
+</html>
