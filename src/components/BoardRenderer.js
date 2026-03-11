@@ -2,7 +2,7 @@
  * 棋盘渲染器 - 负责渲染棋盘和棋子
  */
 export class BoardRenderer {
-  constructor(container, cellSize = 40) {
+  constructor(container, cellSize = 30) {
     this.container = container;
     this.cellSize = cellSize;
     this.canvas = null;
@@ -19,10 +19,14 @@ export class BoardRenderer {
     // 创建 canvas
     this.canvas = document.createElement('canvas');
     const padding = this.cellSize;
-    const size = (boardSize - 1) * this.cellSize + padding * 2;
+    this.baseSize = (boardSize - 1) * this.cellSize + padding * 2;
 
-    this.canvas.width = size;
-    this.canvas.height = size;
+    // 处理高分屏(Retina) - 根据 devicePixelRatio 缩放 canvas
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = this.baseSize * dpr;
+    this.canvas.height = this.baseSize * dpr;
+    this.canvas.style.width = `${this.baseSize}px`;
+    this.canvas.style.height = `${this.baseSize}px`;
     this.canvas.style.cssText = `
       display: block;
       margin: 0 auto;
@@ -32,6 +36,10 @@ export class BoardRenderer {
 
     this.container.appendChild(this.canvas);
     this.ctx = this.canvas.getContext('2d');
+
+    // 缩放上下文以匹配 devicePixelRatio
+    this.ctx.scale(dpr, dpr);
+    this.dpr = dpr;
   }
 
   /**
@@ -42,12 +50,12 @@ export class BoardRenderer {
     const boardSize = grid.length;
     const padding = this.cellSize;
 
-    // 清空画布
-    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    // 清空画布 - 使用逻辑尺寸
+    this.ctx.clearRect(0, 0, this.baseSize, this.baseSize);
 
-    // 绘制背景
+    // 绘制背景 - 使用逻辑尺寸
     this.ctx.fillStyle = '#f0c878';
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.fillRect(0, 0, this.baseSize, this.baseSize);
 
     // 绘制网格线
     this.ctx.strokeStyle = '#000';
@@ -170,15 +178,23 @@ export class BoardRenderer {
    */
   pixelToBoard(pixelX, pixelY) {
     const rect = this.canvas.getBoundingClientRect();
-    const scaleX = this.canvas.width / rect.width;
-    const scaleY = this.canvas.height / rect.height;
 
-    const x = (pixelX - rect.left) * scaleX;
-    const y = (pixelY - rect.top) * scaleY;
+    // 计算显示尺寸和实际canvas尺寸的比例
+    // dpr = 2 时: rect.width=600, canvas.width=1200, scale = 0.5
+    const scale = rect.width / this.canvas.width;
+
+    // 转换到canvas内部物理坐标
+    const x = (pixelX - rect.left) / scale;
+    const y = (pixelY - rect.top) / scale;
+
+    // 因为使用了ctx.scale(dpr, dpr)，绘图用的是逻辑坐标
+    // 所以需要除以dpr来得到逻辑坐标
+    const logicalX = x / this.dpr;
+    const logicalY = y / this.dpr;
 
     const padding = this.cellSize;
-    const col = Math.round((x - padding) / this.cellSize);
-    const row = Math.round((y - padding) / this.cellSize);
+    const col = Math.round((logicalX - padding) / this.cellSize);
+    const row = Math.round((logicalY - padding) / this.cellSize);
 
     return { row, col };
   }

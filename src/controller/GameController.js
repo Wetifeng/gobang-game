@@ -129,6 +129,44 @@ export class GameController {
   }
 
   /**
+   * 悔棋 - 撤销上一步落子
+   * @returns {boolean} 是否成功悔棋
+   */
+  undo() {
+    // 游戏结束或没有可撤销的落子时不能悔棋
+    if (this.isGameOver || !this.board.canUndo()) {
+      return false;
+    }
+
+    // 撤销落子
+    const undoneMove = this.board.undo();
+    if (!undoneMove) {
+      return false;
+    }
+
+    // 切换回之前的玩家
+    this.currentPlayer = this.currentPlayer === 1 ? 2 : 1;
+
+    // 更新最后一步标记
+    if (this.board.canUndo()) {
+      // 获取倒数第二步的位置
+      const history = this.board.history;
+      const prevMove = history[history.length - 1];
+      this.lastMove = { row: prevMove.row, col: prevMove.col };
+    } else {
+      this.lastMove = null;
+    }
+
+    // 清除游戏结束状态
+    this.isGameOver = false;
+    this.gameInfoPanel.clearStatus();
+    this.gameInfoPanel.updateCurrentPlayer(this.currentPlayer);
+
+    this.render();
+    return true;
+  }
+
+  /**
    * 设置游戏结束回调
    * @param {Function} callback
    */
